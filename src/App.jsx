@@ -179,7 +179,7 @@ function App() {
             <span className="sinal-online">
               <i /> Sistema de demonstração
             </span>
-            <div className="topo-avatar">GS</div>
+            <div className="topo-avatar">?</div>
           </div>
         </header>
 
