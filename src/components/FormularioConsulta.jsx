@@ -1,85 +1,113 @@
 
-import { useState } from "react";
-import { validarConsulta } from "../utils/consultas";
+import { useState } from 'react'
+import { validarConsulta } from '../utils/consultas.js'
 
 const formularioInicial = {
-  paciente: "",
-  profissional: "",
-  especialidade: "",
-  data: "",
-  horario: "",
-  modalidade: "Online",
-};
+  paciente: '',
+  profissional: '',
+  especialidade: '',
+  data: '',
+  horario: '',
+  modalidade: 'Online',
+}
 
 function FormularioConsulta({
+  consulta,
+  aoSalvar,
+  aoCancelar,
+  salvando = false,
   onCadastrar,
   consultaEditando,
   onSalvarEdicao,
   onCancelarEdicao,
 }) {
+  const consultaAtual = consulta ?? consultaEditando
+  const editando = Boolean(consultaAtual)
+
   const [formulario, setFormulario] = useState(() => ({
     ...formularioInicial,
-    ...(consultaEditando || {}),
-  }));
+    ...(consultaAtual || {}),
+  }))
 
-  const [erro, setErro] = useState("");
-  const editando = Boolean(consultaEditando);
+  const [erro, setErro] = useState('')
 
   function atualizarCampo(evento) {
-    const { name, value } = evento.target;
+    const { name, value } = evento.target
 
-    setFormulario((formularioAtual) => ({
-      ...formularioAtual,
+    setFormulario((atual) => ({
+      ...atual,
       [name]: value,
-    }));
+    }))
   }
 
-  function enviarFormulario(evento) {
-    evento.preventDefault();
+  async function enviarFormulario(evento) {
+    evento.preventDefault()
 
     try {
-      validarConsulta(formulario);
+      validarConsulta(formulario)
 
-      if (editando) {
-        onSalvarEdicao({
-          ...consultaEditando,
-          ...formulario,
-        });
-      } else {
-        onCadastrar({
-          ...formulario,
-          status: "Agendada",
-        });
+      const dadosConsulta = {
+        ...formulario,
+        status: consultaAtual?.status || 'Aguardando',
       }
 
-      setFormulario({ ...formularioInicial });
-      setErro("");
+      if (editando) {
+        if (onSalvarEdicao) {
+          await onSalvarEdicao({
+            ...consultaAtual,
+            ...dadosConsulta,
+          })
+        } else if (aoSalvar) {
+          await aoSalvar(dadosConsulta)
+        }
+      } else if (onCadastrar) {
+        await onCadastrar({
+          ...formulario,
+          status: 'Agendada',
+        })
+      } else if (aoSalvar) {
+        await aoSalvar(dadosConsulta)
+      }
+
+      setErro('')
+
+      if (!editando) {
+        setFormulario({ ...formularioInicial })
+      }
     } catch (erroValidacao) {
-      setErro(erroValidacao.message);
+      setErro(
+        erroValidacao.message ||
+          'Não foi possível salvar a consulta.'
+      )
     }
   }
 
   function cancelarEdicao() {
-    setFormulario({ ...formularioInicial });
-    setErro("");
-    onCancelarEdicao();
+    setFormulario({ ...formularioInicial })
+    setErro('')
+
+    if (onCancelarEdicao) {
+      onCancelarEdicao()
+    } else if (aoCancelar) {
+      aoCancelar()
+    }
   }
 
   return (
     <form className="form-consulta" onSubmit={enviarFormulario}>
       <div className="titulo-formulario">
         <span className="subtitulo">
-          {editando ? "EDITANDO AGENDAMENTO" : "NOVO AGENDAMENTO"}
+          {editando ? 'EDITANDO AGENDAMENTO' : 'NOVO AGENDAMENTO'}
         </span>
 
         <h2>
-          {editando ? "Editar consulta ♡" : "Cadastrar consulta ♡"}
+          {editando ? 'Editar consulta ♡' : 'Cadastrar consulta ♡'}
         </h2>
 
         <p>
           {editando
-            ? "Altere os dados e salve suas modificações."
-            : "Preencha os dados para organizar sua consulta."}
+            ? 'Altere os dados e salve suas modificações.'
+            : 'Preencha os dados para organizar sua consulta.'}
         </p>
       </div>
 
@@ -91,6 +119,7 @@ function FormularioConsulta({
             value={formulario.paciente}
             onChange={atualizarCampo}
             placeholder="Ex.: Mariana Oliveira"
+            required
           />
         </label>
 
@@ -101,6 +130,7 @@ function FormularioConsulta({
             value={formulario.profissional}
             onChange={atualizarCampo}
             placeholder="Ex.: Dra. Ana Souza"
+            required
           />
         </label>
 
@@ -110,6 +140,7 @@ function FormularioConsulta({
             name="especialidade"
             value={formulario.especialidade}
             onChange={atualizarCampo}
+            required
           >
             <option value="">Selecione</option>
             <option value="Psicologia">Psicologia</option>
@@ -124,6 +155,7 @@ function FormularioConsulta({
             name="data"
             value={formulario.data}
             onChange={atualizarCampo}
+            required
           />
         </label>
 
@@ -134,6 +166,7 @@ function FormularioConsulta({
             name="horario"
             value={formulario.horario}
             onChange={atualizarCampo}
+            required
           />
         </label>
 
@@ -150,11 +183,23 @@ function FormularioConsulta({
         </label>
       </div>
 
-      {erro && <p className="erro-formulario">{erro}</p>}
+      {erro && (
+        <p className="erro-formulario" role="alert">
+          {erro}
+        </p>
+      )}
 
       <div className="acoes-formulario">
-        <button className="botao-principal" type="submit">
-          {editando ? "Salvar alterações ♡" : "Cadastrar consulta ♡"}
+        <button
+          className="botao-principal"
+          type="submit"
+          disabled={salvando}
+        >
+          {salvando
+            ? 'Salvando...'
+            : editando
+              ? 'Salvar alterações ♡'
+              : 'Cadastrar consulta ♡'}
         </button>
 
         {editando && (
@@ -162,13 +207,14 @@ function FormularioConsulta({
             className="botao-cancelar"
             type="button"
             onClick={cancelarEdicao}
+            disabled={salvando}
           >
             Cancelar
           </button>
         )}
       </div>
     </form>
-  );
+  )
 }
 
-export default FormularioConsulta;
+export default FormularioConsulta
