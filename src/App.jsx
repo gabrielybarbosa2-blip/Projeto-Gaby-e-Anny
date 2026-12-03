@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 import FormularioConsulta from './components/FormularioConsulta.jsx'
 import ListaConsultas from './components/ListaConsultas.jsx'
@@ -11,6 +11,20 @@ import {
 } from './api.js'
 import { filtrarConsultas } from './utils/consultas.js'
 
+async function carregarDados(setConsultas, setCarregando, setErro) {
+  setCarregando(true)
+  setErro('')
+
+  try {
+    const dados = await listarConsultas()
+    setConsultas(dados)
+  } catch (erro) {
+    setErro(erro.message || 'Não foi possível carregar as consultas.')
+  } finally {
+    setCarregando(false)
+  }
+}
+
 function App() {
   const [consultas, setConsultas] = useState([])
   const [carregando, setCarregando] = useState(true)
@@ -20,38 +34,11 @@ function App() {
   const [busca, setBusca] = useState('')
   const [consultaEditando, setConsultaEditando] = useState(null)
 
-  const carregarConsultas = useCallback(async (signal) => {
-    try {
-      const dados = await listarConsultas(signal)
-      setConsultas(dados)
-      setErro('')
-    } catch (e) {
-      if (e.name !== 'AbortError') {
-        setErro(e.message || 'Não foi possível carregar as consultas.')
-      }
-    } finally {
-      if (!signal?.aborted) {
-        setCarregando(false)
-      }
-    }
+  useEffect(() => {
+    carregarDados(setConsultas, setCarregando, setErro)
   }, [])
 
-   useEffect(() => {
-    const controlador = new AbortController()
-
-    queueMicrotask(() => {
-      if (!controlador.signal.aborted) {
-        carregarConsultas(controlador.signal)
-      }
-    })
-
-    return () => controlador.abort()
-  }, [carregarConsultas])
-
-  const consultasFiltradas = useMemo(
-    () => filtrarConsultas(consultas, busca),
-    [consultas, busca]
-  )
+  const consultasFiltradas = filtrarConsultas(consultas, busca)
 
   async function salvarConsulta(dados) {
     setSalvando(true)
@@ -80,8 +67,8 @@ function App() {
         setConsultas((atuais) => [nova, ...atuais])
         setMensagem('Consulta cadastrada com sucesso.')
       }
-    } catch (e) {
-      setErro(e.message || 'Não foi possível salvar a consulta.')
+    } catch (erro) {
+      setErro(erro.message || 'Não foi possível salvar a consulta.')
     } finally {
       setSalvando(false)
     }
@@ -102,22 +89,19 @@ function App() {
       )
     )
 
-    setMensagem('')
     setErro('')
+    setMensagem('')
 
     try {
       await removerConsulta(consulta.id)
       setMensagem('Consulta excluída com sucesso.')
 
-      if (String(consultaEditando?.id) === String(consulta.id)) {
+      if (consultaEditando?.id === consulta.id) {
         setConsultaEditando(null)
       }
-    } catch (e) {
+    } catch (erro) {
       setConsultas(anteriores)
-      setErro(
-        e.message ||
-          'Não foi possível excluir a consulta. A lista foi restaurada.'
-      )
+      setErro(erro.message || 'Não foi possível excluir a consulta.')
     }
   }
 
@@ -201,9 +185,7 @@ function App() {
 
         <section className="boas-vindas">
           <div>
-            <span className="etiqueta">
-              GESTÃO DE ATENDIMENTOS
-            </span>
+            <span className="etiqueta">GESTÃO DE ATENDIMENTOS</span>
             <h1>
               Olá, seja bem-vinda! <span>✦</span>
             </h1>
@@ -312,9 +294,7 @@ function App() {
               <input
                 aria-label="Buscar consultas"
                 value={busca}
-                onChange={(evento) =>
-                  setBusca(evento.target.value)
-                }
+                onChange={(evento) => setBusca(evento.target.value)}
                 placeholder="Buscar por paciente, profissional ou especialidade..."
               />
 
@@ -330,7 +310,9 @@ function App() {
 
             <button
               className="botao-secundario"
-              onClick={() => carregarConsultas()}
+              onClick={() =>
+                carregarDados(setConsultas, setCarregando, setErro)
+              }
             >
               ↻ Atualizar lista
             </button>
@@ -348,7 +330,9 @@ function App() {
                 ?.scrollIntoView({ behavior: 'smooth' })
             }}
             aoExcluir={excluirConsulta}
-            tentarNovamente={() => carregarConsultas()}
+            tentarNovamente={() =>
+              carregarDados(setConsultas, setCarregando, setErro)
+            }
           />
         </section>
 

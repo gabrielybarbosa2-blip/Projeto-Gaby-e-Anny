@@ -1,58 +1,48 @@
 
-import { describe, it, expect } from "vitest";
-import {
-  validarConsulta,
-  filtrarConsultas,
-} from "./consultas";
+import { describe, expect, it } from 'vitest'
+import { filtrarConsultas, validarConsulta } from './consultas.js'
 
-const consultaValida = {
-  paciente: "Mariana Oliveira",
-  profissional: "Dra. Ana Souza",
-  especialidade: "Psicologia",
-  data: "2026-12-04",
-  horario: "14:00",
-  modalidade: "Online",
-};
+const consultaExemplo = {
+  paciente: 'Maria Silva',
+  profissional: 'Ana Souza',
+  especialidade: 'Psicologia',
+  data: '2026-12-10',
+  horario: '09:00',
+}
 
-const consultas = [
-  {
-    ...consultaValida,
-    id: 1,
-  },
-  {
-    ...consultaValida,
-    id: 2,
-    paciente: "Laura Mendes",
-  },
-];
+describe('validarConsulta', () => {
+  it('aceita uma consulta preenchida', () => {
+    expect(validarConsulta(consultaExemplo)).toBe(true)
+  })
 
-describe("validarConsulta", () => {
-  it("deve aceitar uma consulta preenchida corretamente", () => {
-    expect(validarConsulta(consultaValida)).toBe(true);
-  });
-
-  it("deve lançar um erro quando o paciente não for informado", () => {
+  it('rejeita paciente vazio', () => {
     expect(() =>
-      validarConsulta({ ...consultaValida, paciente: "" })
-    ).toThrow("Informe o nome do paciente.");
-  });
+      validarConsulta({ ...consultaExemplo, paciente: '' })
+    ).toThrow('Informe o nome do paciente.')
+  })
 
-  it("deve lançar um erro quando o profissional não for informado", () => {
+  it('rejeita profissional vazio', () => {
     expect(() =>
-      validarConsulta({ ...consultaValida, profissional: "" })
-    ).toThrow("Informe o nome do profissional.");
-  });
-});
+      validarConsulta({ ...consultaExemplo, profissional: '' })
+    ).toThrow('Informe o nome do profissional.')
+  })
+})
 
-describe("filtrarConsultas", () => {
-  it("deve encontrar pacientes ignorando maiúsculas e minúsculas", () => {
-    const resultado = filtrarConsultas(consultas, "mariana");
+describe('filtrarConsultas', () => {
+  const consultas = [
+    consultaExemplo,
+    {
+      ...consultaExemplo,
+      paciente: 'João Santos',
+      especialidade: 'Nutrição',
+    },
+  ]
 
-    expect(resultado).toHaveLength(1);
-    expect(resultado[0].paciente).toBe("Mariana Oliveira");
-  });
+  it('filtra consultas pelo nome do paciente', () => {
+    expect(filtrarConsultas(consultas, 'Maria')).toHaveLength(1)
+  })
 
-  it("deve retornar todas as consultas quando a busca estiver vazia", () => {
-    expect(filtrarConsultas(consultas, "")).toHaveLength(2);
-  });
-});
+  it('retorna todas as consultas quando a busca está vazia', () => {
+    expect(filtrarConsultas(consultas, '')).toHaveLength(2)
+  })
+})

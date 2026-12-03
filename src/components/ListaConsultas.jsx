@@ -46,7 +46,7 @@ function ListaConsultas({
               <strong>Data:</strong> {consulta.data} · {consulta.horario}
             </p>
             <p>
-              <strong>Tipo:</strong> {consulta.tipo}
+              <strong>Modalidade:</strong> {consulta.modalidade}
             </p>
             <span
               className={`status status-${String(consulta.status || '')

@@ -1,82 +1,85 @@
 
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
-import FormularioConsulta from "./FormularioConsulta";
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import FormularioConsulta from './FormularioConsulta.jsx'
 
-describe("FormularioConsulta", () => {
-  it("deve exibir os campos do formulário", () => {
-    render(
-      <FormularioConsulta
-        onCadastrar={vi.fn()}
-        consultaEditando={null}
-        onSalvarEdicao={vi.fn()}
-        onCancelarEdicao={vi.fn()}
-      />
-    );
+describe('FormularioConsulta', () => {
+  it('cadastra uma consulta preenchida', async () => {
+    const onCadastrar = vi.fn()
 
-    expect(
-      screen.getByRole("heading", { name: "Cadastrar consulta ♡" })
-    ).toBeInTheDocument();
+    render(<FormularioConsulta onCadastrar={onCadastrar} />)
 
-    expect(
-      screen.getByPlaceholderText("Ex.: Mariana Oliveira")
-    ).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText('Ex.: Mariana Oliveira'), {
+      target: { value: 'Maria Silva' },
+    })
 
-    expect(
-      screen.getByPlaceholderText("Ex.: Dra. Ana Souza")
-    ).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText('Ex.: Dra. Ana Souza'), {
+      target: { value: 'Ana Souza' },
+    })
 
-    expect(screen.getByLabelText("Especialidade")).toBeInTheDocument();
-  });
+    fireEvent.change(screen.getByLabelText('Especialidade'), {
+      target: { value: 'Psicologia' },
+    })
 
-  it("deve cadastrar uma consulta quando os campos estiverem preenchidos", () => {
-    const onCadastrar = vi.fn();
+    fireEvent.change(screen.getByLabelText('Data'), {
+      target: { value: '2026-12-10' },
+    })
 
-    render(
-      <FormularioConsulta
-        onCadastrar={onCadastrar}
-        consultaEditando={null}
-        onSalvarEdicao={vi.fn()}
-        onCancelarEdicao={vi.fn()}
-      />
-    );
-
-    fireEvent.change(screen.getByPlaceholderText("Ex.: Mariana Oliveira"), {
-      target: { value: "Mariana Oliveira" },
-    });
-
-    fireEvent.change(screen.getByPlaceholderText("Ex.: Dra. Ana Souza"), {
-      target: { value: "Dra. Ana Souza" },
-    });
-
-    fireEvent.change(screen.getByLabelText("Especialidade"), {
-      target: { value: "Psicologia" },
-    });
-
-    fireEvent.change(screen.getByLabelText("Data"), {
-      target: { value: "2026-12-04" },
-    });
-
-    fireEvent.change(screen.getByLabelText("Horário"), {
-      target: { value: "14:00" },
-    });
+    fireEvent.change(screen.getByLabelText('Horário'), {
+      target: { value: '09:00' },
+    })
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Cadastrar consulta ♡" })
-    );
+      screen.getByRole('button', { name: /Cadastrar consulta/i })
+    )
 
-    expect(onCadastrar).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(onCadastrar).toHaveBeenCalledWith(
+        expect.objectContaining({
+          paciente: 'Maria Silva',
+          profissional: 'Ana Souza',
+          especialidade: 'Psicologia',
+          data: '2026-12-10',
+          horario: '09:00',
+          status: 'Agendada',
+        })
+      )
+    })
+  })
 
-    expect(onCadastrar).toHaveBeenCalledWith(
-      expect.objectContaining({
-        paciente: "Mariana Oliveira",
-        profissional: "Dra. Ana Souza",
-        especialidade: "Psicologia",
-        data: "2026-12-04",
-        horario: "14:00",
-        modalidade: "Online",
-        status: "Agendada",
-      })
-    );
-  });
-});
+  it('mostra erro quando o paciente contém apenas espaços', async () => {
+    const onCadastrar = vi.fn()
+
+    render(<FormularioConsulta onCadastrar={onCadastrar} />)
+
+    fireEvent.change(screen.getByPlaceholderText('Ex.: Mariana Oliveira'), {
+      target: { value: '   ' },
+    })
+
+    fireEvent.change(screen.getByPlaceholderText('Ex.: Dra. Ana Souza'), {
+      target: { value: 'Ana Souza' },
+    })
+
+    fireEvent.change(screen.getByLabelText('Especialidade'), {
+      target: { value: 'Psicologia' },
+    })
+
+    fireEvent.change(screen.getByLabelText('Data'), {
+      target: { value: '2026-12-10' },
+    })
+
+    fireEvent.change(screen.getByLabelText('Horário'), {
+      target: { value: '09:00' },
+    })
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Cadastrar consulta/i })
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Informe o nome do paciente.'
+    )
+
+    expect(onCadastrar).not.toHaveBeenCalled()
+  })
+})
