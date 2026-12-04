@@ -40,6 +40,19 @@ function App() {
 
   const consultasFiltradas = filtrarConsultas(consultas, busca)
 
+  function alterarStatusConsulta(consulta, novoStatus) {
+    setConsultas((atuais) =>
+      atuais.map((item) =>
+        String(item.id) === String(consulta.id)
+          ? { ...item, status: novoStatus }
+          : item
+      )
+    )
+
+    setMensagem(`Status alterado para "${novoStatus}".`)
+    setErro('')
+  }
+
   async function salvarConsulta(dados) {
     setSalvando(true)
     setErro('')
@@ -176,9 +189,7 @@ function App() {
           </div>
 
           <div className="topo-direita">
-            <span className="sinal-online">
-              <i /> Sistema de demonstração
-            </span>
+            
             <div className="topo-avatar">?</div>
           </div>
         </header>
@@ -330,6 +341,7 @@ function App() {
                 ?.scrollIntoView({ behavior: 'smooth' })
             }}
             aoExcluir={excluirConsulta}
+            aoAlterarStatus={alterarStatusConsulta}
             tentarNovamente={() =>
               carregarDados(setConsultas, setCarregando, setErro)
             }

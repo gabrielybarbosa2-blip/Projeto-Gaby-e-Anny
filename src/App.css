@@ -4,18 +4,21 @@
 }
 
 :root {
-  font-family: Arial, Helvetica, sans-serif;
-  color: #30283b;
-  background: #f7f4fb;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #332640;
+  background: #f7f5fb;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #f7f4fb;
+  background:
+    radial-gradient(ellipse at 85% 0%, rgba(226, 208, 245, 0.28), transparent 34%),
+    #f7f5fb;
 }
 
 button,
@@ -55,7 +58,22 @@ p {
   line-height: 1.6;
 }
 
-/* Estrutura principal */
+button,
+a,
+input,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(128, 84, 165, 0.3);
+  outline-offset: 3px;
+}
+
+
 
 .aplicacao {
   min-height: 100vh;
@@ -69,8 +87,9 @@ p {
   flex-direction: column;
   width: 250px;
   padding: 28px 18px 18px;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.96);
   border-right: 1px solid #e9e0f0;
+  box-shadow: 8px 0 30px rgba(65, 42, 83, 0.025);
 }
 
 .conteudo {
@@ -94,7 +113,8 @@ p {
   width: 44px;
   height: 44px;
   border-radius: 14px;
-  background: #8054a5;
+  background: linear-gradient(135deg, #9567bd, #68438a);
+  box-shadow: 0 7px 16px rgba(104, 67, 138, 0.2);
   color: white;
   font-size: 24px;
   font-weight: bold;
@@ -143,7 +163,7 @@ p {
   border-radius: 10px;
   color: #75677f;
   font-size: 14px;
-  transition: background 0.2s, color 0.2s;
+  transition: transform 0.18s ease, background-color 0.18s ease;
 }
 
 .menu-item span {
@@ -158,6 +178,10 @@ p {
   color: #704795;
 }
 
+.menu-item:hover {
+  transform: translateX(3px);
+}
+
 .menu-ativo {
   font-weight: bold;
 }
@@ -167,7 +191,7 @@ p {
   padding: 18px 15px;
   border: 1px solid #e9def3;
   border-radius: 14px;
-  background: #faf7fd;
+  background: linear-gradient(145deg, #fcf9ff, #f4ecfa);
 }
 
 .ajuda-icone {
@@ -239,7 +263,6 @@ p {
   color: #95869f;
 }
 
-/* Cabeçalho superior */
 
 .topo {
   display: flex;
@@ -247,7 +270,7 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border-bottom: 1px solid #e9e1ef;
+  border-bottom: 1px solid #e8e0ef;
 }
 
 .caminho {
@@ -285,7 +308,7 @@ p {
   background: #54b985;
 }
 
-/* Boas-vindas */
+
 
 .boas-vindas {
   display: flex;
@@ -293,9 +316,15 @@ p {
   justify-content: space-between;
   gap: 24px;
   margin: 30px 0 26px;
+  padding: 28px 30px;
+  border: 1px solid #e2d6ee;
+  border-radius: 22px;
+  background: linear-gradient(115deg, #fff 0%, #fbf7ff 72%, #f3eafa 100%);
+  box-shadow: 0 12px 32px rgba(74, 48, 94, 0.055);
 }
 
-.etiqueta {
+.etiqueta,
+.subtitulo {
   color: #9068ad;
   font-size: 10px;
   font-weight: bold;
@@ -305,6 +334,7 @@ p {
 .boas-vindas h1 {
   margin: 10px 0;
   font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.2;
   letter-spacing: -0.8px;
 }
 
@@ -317,7 +347,10 @@ p {
   margin: 0;
   color: #83758f;
   font-size: 14px;
+  line-height: 1.7;
 }
+
+
 
 .botao-principal,
 .botao-secundario,
@@ -332,23 +365,57 @@ p {
   border-radius: 10px;
   font-size: 13px;
   font-weight: bold;
-  transition: background 0.2s;
+  transition: transform 0.18s ease, box-shadow 0.18s ease,
+    background-color 0.18s ease;
 }
 
 .botao-principal {
-  background: #8054a5;
+  background: linear-gradient(135deg, #8c5bb0, #704492);
   color: #fff;
+  box-shadow: 0 6px 14px rgba(112, 68, 146, 0.18);
 }
 
 .botao-principal:hover {
-  background: #68438a;
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #8050a6, #62377f);
+  box-shadow: 0 9px 18px rgba(112, 68, 146, 0.23);
+}
+
+.botao-secundario {
+  background: #eee5f6;
+  color: #68438a;
+}
+
+.botao-secundario:hover {
+  background: #e1d1ef;
+  transform: translateY(-1px);
+}
+
+.botao-excluir {
+  background: #fbe8ed;
+  color: #a52f50;
+}
+
+.botao-excluir:hover {
+  background: #f5d4df;
+  transform: translateY(-1px);
+}
+
+.botao-cancelar {
+  background: #eeeaf2;
+  color: #51465e;
+}
+
+.botao-cancelar:hover {
+  transform: translateY(-1px);
+  background: #e2dce9;
 }
 
 .link-botao {
   flex-shrink: 0;
 }
 
-/* Cartões de indicadores */
+
 
 .indicadores {
   display: grid;
@@ -358,12 +425,29 @@ p {
 }
 
 .indicador {
+  position: relative;
   min-width: 0;
+  overflow: hidden;
   padding: 19px;
-  border: 1px solid #ebe2f1;
+  border: 1px solid #ebe3f2;
   border-radius: 15px;
   background: #fff;
-  box-shadow: 0 4px 14px rgba(75, 45, 100, 0.035);
+  box-shadow: 0 5px 18px rgba(75, 45, 100, 0.045);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.indicador::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(180deg, #b38bd0, #8054a5);
+  content: "";
+  opacity: 0.8;
+}
+
+.indicador:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(75, 45, 100, 0.085);
 }
 
 .indicador-topo {
@@ -411,6 +495,7 @@ p {
   margin: 15px 0 7px;
   color: #4f3765;
   font-size: 30px;
+  letter-spacing: -1px;
 }
 
 .indicador > small {
@@ -418,7 +503,7 @@ p {
   font-size: 11px;
 }
 
-/* Mensagens */
+
 
 .aviso {
   display: flex;
@@ -475,7 +560,7 @@ p {
   border: 1px solid #e9e0f0;
   border-radius: 17px;
   background: #fff;
-  box-shadow: 0 4px 16px rgba(75, 45, 100, 0.035);
+  box-shadow: 0 8px 26px rgba(75, 45, 100, 0.045);
   scroll-margin-top: 20px;
 }
 
@@ -489,6 +574,7 @@ p {
 .painel-cabecalho h2 {
   margin: 8px 0 5px;
   font-size: 21px;
+  letter-spacing: -0.45px;
 }
 
 .painel-cabecalho p {
@@ -517,6 +603,7 @@ p {
 .campo-busca {
   display: flex;
   min-width: 0;
+  min-height: 46px;
   flex: 1;
   align-items: center;
   gap: 10px;
@@ -525,6 +612,12 @@ p {
   border-radius: 10px;
   background: #fff;
   color: #9b8ba7;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.campo-busca:focus-within {
+  border-color: #a77cc4;
+  box-shadow: 0 0 0 4px rgba(128, 84, 165, 0.09);
 }
 
 .campo-busca > span {
@@ -553,7 +646,7 @@ p {
   font-size: 20px;
 }
 
-/* Lista de consultas */
+/* Consultas */
 
 .lista-consultas {
   display: grid;
@@ -566,9 +659,18 @@ p {
   justify-content: space-between;
   gap: 20px;
   padding: 20px;
-  border: 1px solid #eee6f3;
+  border: 1px solid #ece4f2;
   border-radius: 13px;
-  background: #fefcff;
+  background: linear-gradient(135deg, #fff 0%, #fdfaff 100%);
+  box-shadow: 0 3px 12px rgba(75, 45, 100, 0.025);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.consulta-card:hover {
+  transform: translateY(-2px);
+  border-color: #d9c6e9;
+  box-shadow: 0 9px 22px rgba(75, 45, 100, 0.065);
 }
 
 .consulta-informacoes {
@@ -577,13 +679,16 @@ p {
 
 .consulta-informacoes h3 {
   margin: 0 0 12px;
+  color: #58377b;
   font-size: 16px;
+  line-height: 1.4;
 }
 
 .consulta-informacoes p {
   margin: 7px 0;
   color: #7c6e88;
   font-size: 13px;
+  line-height: 1.55;
 }
 
 .consulta-informacoes p strong {
@@ -593,31 +698,41 @@ p {
 .consulta-acoes {
   display: flex;
   flex-shrink: 0;
-  gap: 8px;
   flex-wrap: wrap;
+  gap: 8px;
 }
 
-.botao-secundario {
-  background: #eee5f6;
+.consulta-card label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: #655370;
+  font-size: 12px;
+}
+
+.consulta-card label select {
+  min-width: 145px;
+  padding: 8px 30px 8px 11px;
+  border: 1px solid #dfd2eb;
+  border-radius: 9px;
+  background: #fff;
   color: #68438a;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.botao-secundario:hover {
-  background: #e1d1ef;
+.consulta-card label select:hover {
+  border-color: #b99bd0;
 }
 
-.botao-excluir {
-  background: #fbe8ed;
-  color: #a52f50;
-}
-
-.botao-excluir:hover {
-  background: #f5d4df;
-}
-
-.botao-cancelar {
-  background: #eeeaf2;
-  color: #51465e;
+.consulta-card label select:focus {
+  border-color: #8054a5;
+  box-shadow: 0 0 0 3px rgba(128, 84, 165, 0.11);
 }
 
 .status {
@@ -629,6 +744,7 @@ p {
   color: #68438a;
   font-size: 11px;
   font-weight: bold;
+  letter-spacing: 0.1px;
 }
 
 .status-confirmada,
@@ -661,7 +777,7 @@ p {
 .form-consulta {
   padding: 26px;
   border-radius: 17px;
-  background: #fff;
+  background: linear-gradient(180deg, #fff, #fdfbff);
 }
 
 .titulo-formulario {
@@ -670,19 +786,13 @@ p {
 
 .titulo-formulario h2 {
   margin: 9px 0;
+  letter-spacing: -0.45px;
 }
 
 .titulo-formulario p {
   margin: 0;
   color: #83758f;
   font-size: 13px;
-}
-
-.subtitulo {
-  color: #9068ad;
-  font-size: 10px;
-  font-weight: bold;
-  letter-spacing: 1.5px;
 }
 
 .campos-formulario {
@@ -705,6 +815,7 @@ p {
 .campos-formulario select {
   width: 100%;
   min-width: 0;
+  min-height: 44px;
   padding: 12px;
   border: 1px solid #dcd0e7;
   border-radius: 10px;
@@ -712,18 +823,24 @@ p {
   background: #fff;
   color: #30283b;
   font-size: 13px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.campos-formulario input:hover,
+.campos-formulario select:hover {
+  border-color: #c5afd8;
 }
 
 .campos-formulario input:focus,
 .campos-formulario select:focus {
   border-color: #8054a5;
-  box-shadow: 0 0 0 3px rgba(128, 84, 165, 0.12);
+  box-shadow: 0 0 0 4px rgba(128, 84, 165, 0.1);
 }
 
 .acoes-formulario {
   display: flex;
-  gap: 10px;
   flex-wrap: wrap;
+  gap: 10px;
   margin-top: 23px;
 }
 
@@ -740,7 +857,9 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 10px 0 24px;
+  margin-top: 8px;
+  padding: 18px 0 24px;
+  border-top: 1px solid #e9e1ef;
   color: #988aa3;
   font-size: 11px;
 }
@@ -749,7 +868,7 @@ p {
   color: #a579c4;
 }
 
-/* Responsividade */
+/* Telas médias */
 
 @media (max-width: 1150px) {
   .barra-lateral {
@@ -766,6 +885,8 @@ p {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Celulares e tablets */
 
 @media (max-width: 760px) {
   .barra-lateral {
@@ -831,6 +952,12 @@ p {
     flex-direction: column;
     gap: 16px;
     margin: 24px 0;
+    padding: 22px 20px;
+    border-radius: 18px;
+  }
+
+  .boas-vindas h1 {
+    font-size: 26px;
   }
 
   .indicadores {
@@ -853,6 +980,11 @@ p {
 
   .indicador > strong {
     font-size: 25px;
+  }
+
+  .indicador:hover,
+  .consulta-card:hover {
+    transform: none;
   }
 
   .painel {
@@ -883,6 +1015,14 @@ p {
 
   .consulta-acoes {
     width: 100%;
+  }
+
+  .consulta-card label {
+    align-items: flex-start;
+  }
+
+  .consulta-card label select {
+    max-width: 100%;
   }
 
   .campos-formulario {
@@ -921,5 +1061,18 @@ p {
   .menu-item {
     gap: 5px;
     font-size: 11px;
+  }
+}
+
+
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

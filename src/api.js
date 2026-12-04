@@ -21,7 +21,7 @@ async function requisicao(endpoint, opcoes = {}) {
   return resposta.json()
 }
 
-// Transforma as publicações da API em consultas de demonstração.
+
 function adaptarConsulta(publicacao, indice) {
   const hoje = new Date()
   hoje.setDate(hoje.getDate() + (indice % 7))
@@ -76,7 +76,7 @@ export async function atualizarConsulta(id, consulta) {
       body: JSON.stringify(consulta),
     })
   } catch (erro) {
-    // Aceita a edição na interface se a API retornar 404.
+  
     if (!String(erro.message).includes('404')) {
       throw erro
     }
