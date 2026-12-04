@@ -70,14 +70,21 @@ export async function criarConsulta(consulta) {
 }
 
 export async function atualizarConsulta(id, consulta) {
-  const resposta = await requisicao(`/posts/${id}`, {
-    method: 'PUT',
-    body: JSON.stringify(consulta),
-  })
+  try {
+    await requisicao(`/posts/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(consulta),
+    })
+  } catch (erro) {
+    // Aceita a edição na interface se a API retornar 404.
+    if (!String(erro.message).includes('404')) {
+      throw erro
+    }
+  }
 
   return {
     ...consulta,
-    id: resposta.id ?? id,
+    id,
   }
 }
 
