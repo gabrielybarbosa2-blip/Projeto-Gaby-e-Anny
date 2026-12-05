@@ -1,9 +1,9 @@
-
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { validarConsulta } from '../utils/consultas.js'
 
 const formularioInicial = {
   paciente: '',
+  email: '',
   profissional: '',
   especialidade: '',
   data: '',
@@ -27,17 +27,14 @@ function FormularioConsulta({
   const [formulario, setFormulario] = useState(() => ({
     ...formularioInicial,
     ...(consultaAtual || {}),
+    email: consultaAtual?.email || '',
   }))
 
   const [erro, setErro] = useState('')
 
   function atualizarCampo(evento) {
     const { name, value } = evento.target
-
-    setFormulario((atual) => ({
-      ...atual,
-      [name]: value,
-    }))
+    setFormulario((atual) => ({ ...atual, [name]: value }))
   }
 
   async function enviarFormulario(evento) {
@@ -46,39 +43,43 @@ function FormularioConsulta({
     try {
       validarConsulta(formulario)
 
+      if (!formulario.email.trim()) {
+        throw new Error('Informe o e-mail do paciente.')
+      }
+
       const dadosConsulta = {
-        ...formulario,
-        status: consultaAtual?.status || 'Aguardando',
+        paciente: formulario.paciente.trim(),
+        email: formulario.email.trim(),
+        profissional: formulario.profissional.trim(),
+        especialidade: formulario.especialidade,
+        data: formulario.data,
+        horario: formulario.horario,
+        modalidade: formulario.modalidade,
+        status: consultaAtual?.status || 'Agendada',
+        observacoes:
+          typeof formulario.observacoes === 'string'
+            ? formulario.observacoes
+            : typeof consultaAtual?.observacoes === 'string'
+              ? consultaAtual.observacoes
+              : '',
       }
 
       if (editando) {
         if (onSalvarEdicao) {
-          await onSalvarEdicao({
-            ...consultaAtual,
-            ...dadosConsulta,
-          })
+          await onSalvarEdicao({ ...consultaAtual, ...dadosConsulta })
         } else if (aoSalvar) {
-          await aoSalvar(dadosConsulta)
+          await aoSalvar({ ...consultaAtual, ...dadosConsulta })
         }
       } else if (onCadastrar) {
-        await onCadastrar({
-          ...formulario,
-          status: 'Agendada',
-        })
+        await onCadastrar(dadosConsulta)
       } else if (aoSalvar) {
         await aoSalvar(dadosConsulta)
       }
 
       setErro('')
-
-      if (!editando) {
-        setFormulario({ ...formularioInicial })
-      }
+      if (!editando) setFormulario({ ...formularioInicial })
     } catch (erroValidacao) {
-      setErro(
-        erroValidacao.message ||
-          'Não foi possível salvar a consulta.'
-      )
+      setErro(erroValidacao.message || 'Não foi possível salvar a consulta.')
     }
   }
 
@@ -99,11 +100,7 @@ function FormularioConsulta({
         <span className="subtitulo">
           {editando ? 'EDITANDO AGENDAMENTO' : 'NOVO AGENDAMENTO'}
         </span>
-
-        <h2>
-          {editando ? 'Editar consulta ♡' : 'Cadastrar consulta ♡'}
-        </h2>
-
+        <h2>{editando ? 'Editar consulta ♡' : 'Cadastrar consulta ♡'}</h2>
         <p>
           {editando
             ? 'Altere os dados e salve suas modificações.'
@@ -119,6 +116,18 @@ function FormularioConsulta({
             value={formulario.paciente}
             onChange={atualizarCampo}
             placeholder="Ex.: Mariana Oliveira"
+            required
+          />
+        </label>
+
+        <label>
+          E-mail do paciente
+          <input
+            type="email"
+            name="email"
+            value={formulario.email}
+            onChange={atualizarCampo}
+            placeholder="Ex.: mariana@email.com"
             required
           />
         </label>

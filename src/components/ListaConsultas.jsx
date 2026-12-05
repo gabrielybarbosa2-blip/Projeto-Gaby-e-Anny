@@ -1,6 +1,5 @@
-
-const STATUS_DISPONIVEIS = [
-  'Aguardando',
+﻿const STATUS_DISPONIVEIS = [
+  'Agendada',
   'Confirmada',
   'Realizada',
   'Cancelada',
@@ -68,7 +67,7 @@ function ListaConsultas({
             <label>
               <strong>Status da consulta:</strong>
               <select
-                value={consulta.status || 'Aguardando'}
+                value={consulta.status || 'Agendada'}
                 onChange={(evento) =>
                   aoAlterarStatus(consulta, evento.target.value)
                 }

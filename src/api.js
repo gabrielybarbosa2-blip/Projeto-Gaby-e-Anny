@@ -1,7 +1,6 @@
+﻿const API_URL = 'http://localhost:3000/api/v1/consultas'
 
-const API_URL = 'https://jsonplaceholder.typicode.com'
-
-async function requisicao(endpoint, opcoes = {}) {
+async function requisicao(endpoint = '', opcoes = {}) {
   const resposta = await fetch(`${API_URL}${endpoint}`, {
     ...opcoes,
     headers: {
@@ -11,7 +10,16 @@ async function requisicao(endpoint, opcoes = {}) {
   })
 
   if (!resposta.ok) {
-    throw new Error(`Erro na requisição: ${resposta.status}`)
+    let mensagem = `Erro na requisicao: ${resposta.status}`
+
+    try {
+      const erro = await resposta.json()
+      mensagem = erro.message || mensagem
+    } catch {
+      // Mantem a mensagem HTTP padrao.
+    }
+
+    throw new Error(mensagem)
   }
 
   if (resposta.status === 204) {
@@ -21,75 +29,44 @@ async function requisicao(endpoint, opcoes = {}) {
   return resposta.json()
 }
 
-
-function adaptarConsulta(publicacao, indice) {
-  const hoje = new Date()
-  hoje.setDate(hoje.getDate() + (indice % 7))
-
-  const data = [
-    hoje.getFullYear(),
-    String(hoje.getMonth() + 1).padStart(2, '0'),
-    String(hoje.getDate()).padStart(2, '0'),
-  ].join('-')
-
-  const horarios = ['09:00', '10:30', '13:00', '14:30', '16:00']
-
+function adaptarConsulta(consulta) {
   return {
-    id: publicacao.id,
-    paciente: `Paciente ${publicacao.id}`,
-    profissional: `Profissional ${publicacao.userId}`,
-    especialidade:
-      publicacao.userId % 2 === 0 ? 'Nutrição' : 'Psicologia',
-    data,
-    horario: horarios[indice % horarios.length],
-    modalidade: indice % 2 === 0 ? 'Online' : 'Presencial',
-    status: indice % 3 === 0 ? 'Confirmada' : 'Aguardando',
+    ...consulta,
+    id: String(consulta.id),
+    data: String(consulta.data).slice(0, 10),
+    status: consulta.status || 'Agendada',
+    modalidade: consulta.modalidade || 'Online',
   }
 }
 
 export async function listarConsultas({ signal } = {}) {
-  const publicacoes = await requisicao('/posts?_limit=10', {
+  const resposta = await requisicao('?page=1&limit=100&sort=-data', {
     signal,
   })
 
-  return publicacoes.map((publicacao, indice) =>
-    adaptarConsulta(publicacao, indice)
-  )
+  return resposta.data.map(adaptarConsulta)
 }
 
 export async function criarConsulta(consulta) {
-  const resposta = await requisicao('/posts', {
+  const resposta = await requisicao('', {
     method: 'POST',
     body: JSON.stringify(consulta),
   })
 
-  return {
-    ...consulta,
-    id: resposta.id,
-  }
+  return adaptarConsulta(resposta)
 }
 
 export async function atualizarConsulta(id, consulta) {
-  try {
-    await requisicao(`/posts/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(consulta),
-    })
-  } catch (erro) {
-  
-    if (!String(erro.message).includes('404')) {
-      throw erro
-    }
-  }
+  const resposta = await requisicao(`/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    body: JSON.stringify(consulta),
+  })
 
-  return {
-    ...consulta,
-    id,
-  }
+  return adaptarConsulta(resposta)
 }
 
-export function removerConsulta(id) {
-  return requisicao(`/posts/${id}`, {
+export async function removerConsulta(id) {
+  return requisicao(`/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   })
 }
